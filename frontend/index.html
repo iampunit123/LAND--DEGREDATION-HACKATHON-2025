@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Land Degradation Reporter</title>
+  <link rel="stylesheet" href="styles/style.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <i class="fas fa-globe-americas"></i>
+        <span>LandGuard</span>
+      </div>
+      <div class="nav-links">
+        <a href="#report" class="nav-link active">Report Issue</a>
+        <a href="#reports" class="nav-link">View Reports</a>
+        <a href="#map" class="nav-link">Map View</a>
+        <a href="admin.html" class="nav-link">Admin</a>
+        <div class="user-menu">
+          <span id="userName">Guest</span>
+          <div class="user-dropdown">
+            <a href="#" id="logoutBtn">Logout</a>
+          </div>
+        </div>
+      </div>
+      <div class="nav-toggle">
+        <i class="fas fa-bars"></i>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Protect Our Planet Together</h1>
+        <p>Report land degradation issues in your area and help preserve our environment for future generations</p>
+        <button class="cta-button" onclick="scrollToSection('report')">
+          <i class="fas fa-plus-circle"></i>
+          Report an Issue
+        </button>
+      </div>
+      <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" alt="Earth Conservation">
+      </div>
+    </section>
+
+    <!-- Report Form -->
+    <section id="report" class="form-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Report Land Degradation</h2>
+          <p>Help us monitor and address environmental issues</p>
+        </div>
+        
+        <div class="form-card">
+          <form id="reportForm" enctype="multipart/form-data">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="name">
+                  <i class="fas fa-user"></i>
+                  Your Name
+                </label>
+                <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+              </div>
+              
+              <div class="form-group">
+                <label for="email">
+                  <i class="fas fa-envelope"></i>
+                  Email Address
+                </label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+              </div>
+              
+              <div class="form-group">
+                <label for="location">
+                  <i class="fas fa-map-marker-alt"></i>
+                  Location
+                </label>
+                <input type="text" id="location" name="location" placeholder="Enter location or coordinates" required>
+                <button type="button" class="location-btn" id="getLocation">
+                  <i class="fas fa-crosshairs"></i>
+                  Use Current Location
+                </button>
+              </div>
+              
+              <div class="form-group">
+                <label for="degradationType">
+                  <i class="fas fa-tag"></i>
+                  Issue Type
+                </label>
+                <select id="degradationType" name="degradationType" required>
+                  <option value="">Select issue type</option>
+                  <option value="deforestation">Deforestation</option>
+                  <option value="soil_erosion">Soil Erosion</option>
+                  <option value="desertification">Desertification</option>
+                  <option value="pollution">Pollution</option>
+                  <option value="overgrazing">Overgrazing</option>
+                  <option value="urbanization">Urbanization</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              
+              <div class="form-group full-width">
+                <label for="description">
+                  <i class="fas fa-file-alt"></i>
+                  Description
+                </label>
+                <textarea id="description" name="description" placeholder="Describe the issue in detail..." required></textarea>
+              </div>
+              
+              <div class="form-group full-width">
+                <label class="file-label">
+                  <i class="fas fa-camera"></i>
+                  Upload Photos
+                  <span class="file-hint">(Single photos allowed, max 5MB each)</span>
+                </label>
+                <div class="file-upload-area" id="fileUploadArea">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                  <p>Drag & drop photos here or click to browse</p>
+                  <input type="file" id="images" name="images" accept="image/*"  required>
+                </div>
+                <div id="filePreview" class="file-preview"></div>
+              </div>
+              
+              <div class="form-group full-width">
+                <label for="severity">
+                  <i class="fas fa-exclamation-triangle"></i>
+                  Severity Level
+                </label>
+                <div class="severity-levels">
+                  <label class="severity-option">
+                    <input type="radio" name="severity" value="low"  checked>
+                    <span class="severity-dot low"></span>
+                    Low
+                  </label>
+                  <label class="severity-option">
+                    <input type="radio" name="severity" value="medium">
+                    <span class="severity-dot medium"></span>
+                    Medium
+                  </label>
+                  <label class="severity-option">
+                    <input type="radio" name="severity" value="high">
+                    <span class="severity-dot high"></span>
+                    High
+                  </label>
+                  <label class="severity-option">
+                    <input type="radio" name="severity" value="critical">
+                    <span class="severity-dot critical"></span>
+                    Critical
+                  </label>
+                </div>
+              </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">
+              <i class="fas fa-paper-plane"></i>
+              Submit Report
+            </button>
+          </form>
+          <div id="message" class="message"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reports Display -->
+    <section id="reports" class="reports-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Recent Reports</h2>
+          <p>Latest land degradation reports from our community</p>
+        </div>
+        
+        <div class="filters">
+          <select id="filterType">
+            <option value="">All Types</option>
+            <option value="deforestation">Deforestation</option>
+            <option value="soil_erosion">Soil Erosion</option>
+            <option value="desertification">Desertification</option>
+            <option value="pollution">Pollution</option>
+          </select>
+          <select id="filterSeverity">
+            <option value="">All Severities</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+          <input type="text" id="searchLocation" placeholder="Search location...">
+        </div>
+        
+        <div id="reportsList" class="card-grid">
+          <!-- Reports will be loaded here -->
+        </div>
+        
+        <div class="load-more">
+          <button id="loadMoreBtn" class="load-more-btn">
+            <i class="fas fa-redo"></i>
+            Load More Reports
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="stats-section">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <i class="fas fa-flag"></i>
+            <h3 id="totalReports">0</h3>
+            <p>Total Reports</p>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3 id="criticalReports">0</h3>
+            <p>Critical Issues</p>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-users"></i>
+            <h3 id="activeUsers">0</h3>
+            <p>Active Reporters</p>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-check-circle"></i>
+            <h3 id="resolvedReports">0</h3>
+            <p>Issues Resolved</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>LandGuard</h3>
+          <p>Protecting our planet through community-driven environmental monitoring and reporting.</p>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <a href="#report">Report Issue</a>
+          <a href="#reports">View Reports</a>
+          <a href="admin.html">Admin Panel</a>
+        </div>
+        <div class="footer-section">
+          <h4>Contact</h4>
+          <p>Email: asherpunit@gmail.com</p>
+          <p>Phone: 0757771836</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 LandGuard. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - LandGuard</title>
+  <link rel="stylesheet" href="styles/style.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="admin-page">
+  <!-- Admin Navigation -->
+  <nav class="admin-nav">
+    <div class="admin-nav-container">
+      <div class="admin-nav-logo">
+        <i class="fas fa-shield-alt"></i>
+        <span>LandGuard Admin</span>
+      </div>
+      <div class="admin-nav-links">
+        <a href="#dashboard" class="admin-nav-link active">
+          <i class="fas fa-tachometer-alt"></i>
+          Dashboard
+        </a>
+        <a href="#reports" class="admin-nav-link">
+          <i class="fas fa-flag"></i>
+          Reports
+        </a>
+        <a href="#users" class="admin-nav-link">
+          <i class="fas fa-users"></i>
+          Users
+        </a>
+        <a href="#analytics" class="admin-nav-link">
+          <i class="fas fa-chart-bar"></i>
+          Analytics
+        </a>
+        <div class="admin-user-menu">
+          <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" alt="Admin" class="admin-avatar">
+          <span>Admin User</span>
+          <div class="admin-dropdown">
+            <a href="#"><i class="fas fa-cog"></i> Settings</a>
+            <a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-section">
+        <h3>Quick Stats</h3>
+        <div class="sidebar-stats">
+          <div class="sidebar-stat">
+            <i class="fas fa-flag text-primary"></i>
+            <div>
+              <span class="stat-number">247</span>
+              <span class="stat-label">Total Reports</span>
+            </div>
+          </div>
+          <div class="sidebar-stat">
+            <i class="fas fa-exclamation-triangle text-warning"></i>
+            <div>
+              <span class="stat-number">18</span>
+              <span class="stat-label">Pending Review</span>
+            </div>
+          </div>
+          <div class="sidebar-stat">
+            <i class="fas fa-users text-info"></i>
+            <div>
+              <span class="stat-number">156</span>
+              <span class="stat-label">Active Users</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>Issue Types</h3>
+        <div class="issue-types">
+          <div class="issue-type">
+            <span class="issue-dot deforestation"></span>
+            Deforestation
+            <span class="issue-count">89</span>
+          </div>
+          <div class="issue-type">
+            <span class="issue-dot soil-erosion"></span>
+            Soil Erosion
+            <span class="issue-count">67</span>
+          </div>
+          <div class="issue-type">
+            <span class="issue-dot desertification"></span>
+            Desertification
+            <span class="issue-count">42</span>
+          </div>
+          <div class="issue-type">
+            <span class="issue-dot pollution"></span>
+            Pollution
+            <span class="issue-count">38</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <!-- Dashboard Section -->
+      <section id="dashboard" class="admin-section active">
+        <div class="section-header">
+          <h1>Admin Dashboard</h1>
+          <p>Monitor and manage land degradation reports</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="admin-stats-grid">
+          <div class="admin-stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-flag"></i>
+            </div>
+            <div class="stat-info">
+              <h3>247</h3>
+              <p>Total Reports</p>
+              <span class="stat-trend up">+12% this month</span>
+            </div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-info">
+              <h3>18</h3>
+              <p>Pending Review</p>
+              <span class="stat-trend down">-5% this week</span>
+            </div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-info">
+              <h3>189</h3>
+              <p>Resolved Issues</p>
+              <span class="stat-trend up">+8% this month</span>
+            </div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+              <h3>156</h3>
+              <p>Active Users</p>
+              <span class="stat-trend up">+15% this month</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="admin-content-grid">
+          <div class="admin-card">
+            <div class="card-header">
+              <h3>Recent Reports</h3>
+              <a href="#reports" class="view-all">View All</a>
+            </div>
+            <div class="recent-reports">
+              <!-- Recent reports will be loaded here -->
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="card-header">
+              <h3>Quick Actions</h3>
+            </div>
+            <div class="quick-actions">
+              <button class="action-btn">
+                <i class="fas fa-plus"></i>
+                Add New Report
+              </button>
+              <button class="action-btn">
+                <i class="fas fa-download"></i>
+                Export Data
+              </button>
+              <button class="action-btn">
+                <i class="fas fa-cog"></i>
+                System Settings
+              </button>
+              <button class="action-btn">
+                <i class="fas fa-user-shield"></i>
+                Manage Users
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports Management Section -->
+      <section id="reports" class="admin-section">
+        <div class="section-header">
+          <h1>Reports Management</h1>
+          <p>Review and manage all submitted reports</p>
+        </div>
+
+        <div class="reports-management">
+          <div class="management-tools">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" placeholder="Search reports...">
+            </div>
+            <div class="filter-group">
+              <select id="statusFilter">
+                <option value="">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="under_review">Under Review</option>
+                <option value="resolved">Resolved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <select id="typeFilter">
+                <option value="">All Types</option>
+                <option value="deforestation">Deforestation</option>
+                <option value="soil_erosion">Soil Erosion</option>
+                <option value="desertification">Desertification</option>
+                <option value="pollution">Pollution</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="reports-table-container">
+            <table class="reports-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Reporter</th>
+                  <th>Location</th>
+                  <th>Type</th>
+                  <th>Severity</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Reports will be loaded here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
