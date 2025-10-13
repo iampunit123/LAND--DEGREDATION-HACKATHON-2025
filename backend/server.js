@@ -1,42 +1,61 @@
 const express = require('express');
-const dotenv = require('dotenv');
+const mongoose = require('mongoose');
 const cors = require('cors');
-const connectDB = require('./config/db');
-const reportRoutes = require('./routes/reportRoutes');
-const userRoutes = require('./routes/userRoutes');
-const authRoutes = require('./routes/authRoutes');
+require('dotenv').config();
 
-
-dotenv.config();
 const app = express();
 
-connectDB();
 
 app.use(cors({
-    origin: [
-       
-       
+  origin: [
     'http://localhost:8000',
     'http://localhost:5500', 
     'https://land-degredation.netlify.app', 
     'https://land-degredation-hackathon-2025.onrender.com' 
   ],
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH']
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
+// Your other middleware
 app.use(express.json());
-app.use('/uploads', express.static('uploads')); // serve uploaded images
+app.use(express.urlencoded({ extended: true }));
 
+// MongoDB connection
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => console.log('✅ MongoDB Connected'))
+  .catch(err => console.error('❌ MongoDB connection error:', err));
 
-app.use('/api/reports', reportRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/auth', authRoutes);
+// Routes
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/reports', require('./routes/reportRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
 
+// Serve static files
+app.use('/uploads', express.static('uploads'));
 
-app.get("/", (req, res) => {
-    res.send("API Server for Express JS is up and running....");
+// Basic route
+app.get('/', (req, res) => {
+  res.json({ 
+    message: 'LandGuard API Server is running',
+    timestamp: new Date(),
+    status: 'OK'
+  });
+});
+
+// Health check
+app.get('/health', (req, res) => {
+  res.status(200).json({ 
+    status: 'OK', 
+    database: mongoose.connection.readyState === 1 ? 'Connected' : 'Disconnected',
+    timestamp: new Date() 
+  });
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
+
+
