@@ -1,363 +1,341 @@
-// Login Page Functionality
+// API Configuration
 const API_BASE_URL = 'https://land-degredation-hackathon-2025.onrender.com/api';
+let currentUser = null;
+let authToken = null;
 
 // DOM Elements
-const loginForm = document.getElementById('loginForm');
-const signupForm = document.getElementById('signupForm');
-const emailInput = document.getElementById('email');
-const passwordInput = document.getElementById('password');
-const showPasswordBtn = document.getElementById('showPassword');
-const rememberMeCheckbox = document.getElementById('rememberMe');
-const loginMessage = document.getElementById('loginMessage');
-const showSignupLink = document.getElementById('showSignup');
-const showLoginLink = document.getElementById('showLogin');
-const googleBtn = document.querySelector('.google-btn');
-const githubBtn = document.querySelector('.github-btn');
-const forgotPasswordLink = document.querySelector('.forgot-password');
+const reportForm = document.getElementById('reportForm');
+const reportsList = document.getElementById('reportsList');
+const messageEl = document.getElementById('message');
+const fileUploadArea = document.getElementById('fileUploadArea');
+const filePreview = document.getElementById('filePreview');
+const getLocationBtn = document.getElementById('getLocation');
+const loadMoreBtn = document.getElementById('loadMoreBtn');
+const userNameEl = document.getElementById('userName');
+const logoutBtn = document.getElementById('logoutBtn');
 
-// Initialize Login Page
+// Initialize Application
 document.addEventListener('DOMContentLoaded', function() {
-    checkRememberedUser();
+    initializeApp();
     setupEventListeners();
-    
-    // Demo credentials for testing
-    emailInput.value = 'demo@example.com';
-    passwordInput.value = 'demo123';
 });
 
-// Check if user credentials are remembered
-function checkRememberedUser() {
-    const rememberedEmail = localStorage.getItem('rememberedEmail');
-    if (rememberedEmail) {
-        emailInput.value = rememberedEmail;
-        rememberMeCheckbox.checked = true;
+// Initialize App
+async function initializeApp() {
+    await checkAuthentication();
+    if (currentUser) {
+        displayUserInfo();
+        loadUserReports();
+        loadStatistics();
+    }
+}
+
+// Check if user is authenticated
+async function checkAuthentication() {
+    const token = localStorage.getItem('authToken');
+    const userData = localStorage.getItem('currentUser');
+    
+    if (token && userData) {
+        authToken = token;
+        currentUser = JSON.parse(userData);
+        return true;
+    } else {
+        window.location.href = 'login.html';
+        return false;
+    }
+}
+
+// Display user information
+function displayUserInfo() {
+    if (currentUser) {
+        userNameEl.textContent = currentUser.name;
     }
 }
 
 // Setup event listeners
 function setupEventListeners() {
-    loginForm.addEventListener('submit', handleLogin);
-    signupForm.addEventListener('submit', handleSignup);
-    showPasswordBtn.addEventListener('click', togglePasswordVisibility);
-    showSignupLink.addEventListener('click', showSignupForm);
-    showLoginLink.addEventListener('click', showLoginForm);
-    googleBtn.addEventListener('click', handleGoogleLogin);
-    githubBtn.addEventListener('click', handleGitHubLogin);
-    forgotPasswordLink.addEventListener('click', handleForgotPassword);
+    // Report form submission
+    reportForm.addEventListener('submit', handleReportSubmit);
+    
+    // File upload handling
+    fileUploadArea.addEventListener('click', () => {
+        document.getElementById('image').click();
+    });
+    
+    fileUploadArea.addEventListener('dragover', handleDragOver);
+    fileUploadArea.addEventListener('drop', handleFileDrop);
+    
+    document.getElementById('image').addEventListener('change', handleFileSelect);
+    
+    // Location button
+    getLocationBtn.addEventListener('click', getCurrentLocation);
+    
+    // Logout
+    logoutBtn.addEventListener('click', handleLogout);
+    
+    // Load more reports
+    if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', loadMoreReports);
+    }
+    
+    // Smooth scroll navigation
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+        });
+    });
 }
 
-// Handle login form submission
-async function handleLogin(e) {
+// Handle report form submission
+async function handleReportSubmit(e) {
     e.preventDefault();
     
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-    const rememberMe = rememberMeCheckbox.checked;
-
-    // Validate form
-    if (!validateLoginForm(email, password)) {
+    if (!currentUser) {
+        showMessage('Please log in to submit reports', 'error');
         return;
     }
 
-    // Show loading state
-    const loginBtn = loginForm.querySelector('button[type="submit"]');
-    const originalText = loginBtn.innerHTML;
-    loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
-    loginBtn.disabled = true;
+    // Gather form data
+    const formData = new FormData();
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const location = document.getElementById('location').value;
+    const description = document.getElementById('description').value;
+    const degradationType = document.getElementById('degradationType').value;
+    const severity = document.querySelector('input[name="severity"]:checked')?.value;
 
-    try {
-        const response = await fetch(`${API_BASE_URL}/auth/login`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ email, password })
-        });
+    // Basic validation
+    if (!name) return showError('Please enter your name', 'name');
+    if (!email) return showError('Please enter your email', 'email');
+    if (!location) return showError('Please enter a location', 'location');
+    if (!description) return showError('Please enter a description', 'description');
+    if (!degradationType) return showError('Please select an issue type', 'degradationType');
+    if (!severity) return showMessage('Please select a severity level', 'error');
 
-        const data = await response.json();
-
-        if (response.ok) {
-            // Login successful
-            await handleLoginSuccess(data, email, rememberMe);
-        } else {
-            showLoginMessage(data.message || 'Login failed. Please check your credentials.', 'error');
-            resetLoginButton(loginBtn, originalText);
-        }
-    } catch (error) {
-        console.error('Login error:', error);
-        showLoginMessage('Network error. Please try again.', 'error');
-        resetLoginButton(loginBtn, originalText);
-    }
-}
-
-// Handle signup form submission
-async function handleSignup(e) {
-    e.preventDefault();
-    
-    const name = document.getElementById('signupName').value.trim();
-    const email = document.getElementById('signupEmail').value.trim();
-    const password = document.getElementById('signupPassword').value;
-    const confirmPassword = document.getElementById('confirmPassword').value;
-    const agreeTerms = document.getElementById('agreeTerms').checked;
-
-    // Validate form
-    if (!validateSignupForm(name, email, password, confirmPassword, agreeTerms)) {
-        return;
-    }
-
-    // Show loading state
-    const signupBtn = signupForm.querySelector('button[type="submit"]');
-    const originalText = signupBtn.innerHTML;
-    signupBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
-    signupBtn.disabled = true;
-
-    try {
-        const response = await fetch(`${API_BASE_URL}/auth/register`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ name, email, password })
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-            showLoginMessage('Account created successfully! Please log in.', 'success');
-            showLoginForm();
-            signupForm.reset();
-        } else {
-            showLoginMessage(data.message || 'Registration failed. Please try again.', 'error');
-        }
-    } catch (error) {
-        console.error('Signup error:', error);
-        showLoginMessage('Network error. Please try again.', 'error');
-    } finally {
-        resetLoginButton(signupBtn, originalText);
-    }
-}
-
-// Handle successful login
-async function handleLoginSuccess(data, email, rememberMe) {
-    // Store token and user data
-    localStorage.setItem('authToken', data.token);
-    localStorage.setItem('currentUser', JSON.stringify(data.user));
-    
-    // Remember email if requested
-    if (rememberMe) {
-        localStorage.setItem('rememberedEmail', email);
+    // Image validation
+    const imageInput = document.getElementById('image');
+    if (imageInput.files.length === 0) {
+        fileUploadArea.style.borderColor = '#d32f2f';
+        fileUploadArea.style.backgroundColor = '#ffebee';
+        return showMessage('Please select an image', 'error');
     } else {
-        localStorage.removeItem('rememberedEmail');
+        fileUploadArea.style.borderColor = '#e0e0e0';
+        fileUploadArea.style.backgroundColor = '';
     }
-    
-    showLoginMessage('Login successful! Redirecting...', 'success');
-    
-    // Redirect to main application
-    setTimeout(() => {
-        window.location.href = 'index.html';
-    }, 1500);
+
+    // Append fields
+    formData.append('name', name);
+    formData.append('email', email);
+    formData.append('location', location);
+    formData.append('description', description);
+    formData.append('degradationType', degradationType);
+    formData.append('severity', severity);
+    formData.append('image', imageInput.files[0]);
+
+    const submitBtn = reportForm.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+    submitBtn.disabled = true;
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/reports`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${authToken}` },
+            body: formData
+        });
+
+        const responseText = await response.text();
+        let data;
+
+        try {
+            data = JSON.parse(responseText);
+        } catch {
+            throw new Error('Server returned invalid JSON response');
+        }
+
+        if (response.ok) {
+            showMessage('Report submitted successfully!', 'success');
+            reportForm.reset();
+            filePreview.innerHTML = '';
+            await loadUserReports();
+            setTimeout(() => showMessage('', ''), 4000);
+        } else {
+            throw new Error(data.message || `Server error: ${response.status}`);
+        }
+
+    } catch (error) {
+        showMessage(error.message || 'Failed to submit report. Please try again.', 'error');
+    } finally {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }
 }
 
-// Validate login form
-function validateLoginForm(email, password) {
-    if (!email) {
-        showLoginMessage('Please enter your email address.', 'error');
-        emailInput.focus();
-        return false;
-    }
-
-    if (!isValidEmail(email)) {
-        showLoginMessage('Please enter a valid email address.', 'error');
-        emailInput.focus();
-        return false;
-    }
-
-    if (!password) {
-        showLoginMessage('Please enter your password.', 'error');
-        passwordInput.focus();
-        return false;
-    }
-
-    return true;
+function showError(message, fieldId) {
+    showMessage(message, 'error');
+    document.getElementById(fieldId).focus();
 }
 
-// Validate signup form
-function validateSignupForm(name, email, password, confirmPassword, agreeTerms) {
-    if (!name) {
-        showLoginMessage('Please enter your full name.', 'error');
-        document.getElementById('signupName').focus();
-        return false;
-    }
-
-    if (!email) {
-        showLoginMessage('Please enter your email address.', 'error');
-        document.getElementById('signupEmail').focus();
-        return false;
-    }
-
-    if (!isValidEmail(email)) {
-        showLoginMessage('Please enter a valid email address.', 'error');
-        document.getElementById('signupEmail').focus();
-        return false;
-    }
-
-    if (!password) {
-        showLoginMessage('Please create a password.', 'error');
-        document.getElementById('signupPassword').focus();
-        return false;
-    }
-
-    if (password.length < 6) {
-        showLoginMessage('Password must be at least 6 characters long.', 'error');
-        document.getElementById('signupPassword').focus();
-        return false;
-    }
-
-    if (password !== confirmPassword) {
-        showLoginMessage('Passwords do not match.', 'error');
-        document.getElementById('confirmPassword').focus();
-        return false;
-    }
-
-    if (!agreeTerms) {
-        showLoginMessage('Please agree to the Terms of Service and Privacy Policy.', 'error');
-        return false;
-    }
-
-    return true;
-}
-
-// Email validation
-function isValidEmail(email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-}
-
-// Toggle password visibility
-function togglePasswordVisibility() {
-    const passwordField = document.querySelector('#password, #signupPassword');
-    const type = passwordField.type === 'password' ? 'text' : 'password';
-    passwordField.type = type;
-    showPasswordBtn.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
-}
-
-// Show signup form
-function showSignupForm(e) {
-    if (e) e.preventDefault();
-    loginForm.classList.add('hidden');
-    signupForm.classList.remove('hidden');
-}
-
-// Show login form
-function showLoginForm(e) {
-    if (e) e.preventDefault();
-    signupForm.classList.add('hidden');
-    loginForm.classList.remove('hidden');
-}
-
-// Handle social logins
-function handleGoogleLogin() {
-    showLoginMessage('Google authentication would be implemented in production', 'info');
-    // In production, this would redirect to Google OAuth
-}
-
-function handleGitHubLogin() {
-    showLoginMessage('GitHub authentication would be implemented in production', 'info');
-    // In production, this would redirect to GitHub OAuth
-}
-
-// Handle forgot password
-function handleForgotPassword(e) {
+// File upload handling
+function handleDragOver(e) {
     e.preventDefault();
-    const email = prompt('Please enter your email address to reset your password:');
+    fileUploadArea.style.borderColor = '#2e7d32';
+    fileUploadArea.style.backgroundColor = '#f8fff8';
+}
+
+function handleFileDrop(e) {
+    e.preventDefault();
+    fileUploadArea.style.borderColor = '#e0e0e0';
+    fileUploadArea.style.backgroundColor = '';
+    handleFiles(e.dataTransfer.files);
+}
+
+function handleFileSelect(e) {
+    handleFiles(e.target.files);
+}
+
+function handleFiles(files) {
+    filePreview.innerHTML = '';
+    Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) return showMessage('Please select image files only', 'error');
+        if (file.size > 5 * 1024 * 1024) return showMessage('File size must be less than 5MB', 'error');
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const previewItem = document.createElement('div');
+            previewItem.className = 'preview-item';
+            previewItem.innerHTML = `
+                <img src="${e.target.result}" alt="Preview">
+                <button type="button" class="remove-btn" onclick="removePreview(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            filePreview.appendChild(previewItem);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function removePreview(button) {
+    button.parentElement.remove();
+}
+
+// Get current location
+function getCurrentLocation() {
+    if (!navigator.geolocation) return showMessage('Geolocation is not supported', 'error');
     
-    if (email && isValidEmail(email)) {
-        showLoginMessage(`Password reset instructions have been sent to ${email}`, 'success');
-        // In production, this would call your backend API
-    } else if (email) {
-        showLoginMessage('Please enter a valid email address.', 'error');
+    getLocationBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Getting location...';
+    getLocationBtn.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+        pos => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            document.getElementById('location').value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            getLocationBtn.innerHTML = '<i class="fas fa-crosshairs"></i> Use Current Location';
+            getLocationBtn.disabled = false;
+            showMessage('Location obtained successfully!', 'success');
+        },
+        err => {
+            showMessage('Unable to get your location', 'error');
+            getLocationBtn.innerHTML = '<i class="fas fa-crosshairs"></i> Use Current Location';
+            getLocationBtn.disabled = false;
+        }
+    );
+}
+
+// Load user's reports
+async function loadUserReports() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/reports/my-reports`, {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = response.ok ? await response.json() : { reports: [] };
+        displayReports(data.reports || []);
+    } catch (error) {
+        console.error(error);
+        displayReports([]);
     }
 }
 
-// Show login message
-function showLoginMessage(text, type) {
-    loginMessage.textContent = text;
-    loginMessage.className = `message ${type}`;
-    
-    // Auto-hide success messages after 5 seconds
+// Display reports
+function displayReports(reports) {
+    if (!reports || reports.length === 0) {
+        reportsList.innerHTML = `
+            <div class="no-reports">
+                <i class="fas fa-inbox" style="font-size: 3rem; color: #78909c; margin-bottom: 1rem;"></i>
+                <h3>No Reports Yet</h3>
+                <p>Be the first to report a land degradation issue!</p>
+            </div>`;
+        return;
+    }
+
+    reportsList.innerHTML = reports.map(report => `
+        <div class="report-card" data-id="${report._id}">
+            ${report.image ? `
+                <img src="https://land-degredation-hackathon-2025.onrender.com/uploads/${report.image}" 
+                     alt="Land degradation at ${report.location}" 
+                     class="report-image"
+                     onerror="handleImageError(this)">` : `
+                <div class="report-image no-image">
+                    <i class="fas fa-image" style="font-size: 3rem; color: #78909c;"></i>
+                    <p>No Image</p>
+                </div>`}
+            <div class="report-content">
+                <div class="report-header">
+                    <h3 class="report-title">${report.name}</h3>
+                    <span class="report-status status-${report.status.toLowerCase()}">${report.status}</span>
+                </div>
+                <div class="report-meta">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>${report.location}</span>
+                </div>
+                <p class="report-description">${report.description}</p>
+                <div class="report-footer">
+                    <span class="report-date">${new Date(report.createdAt).toLocaleDateString()}</span>
+                </div>
+            </div>
+        </div>`).join('');
+}
+
+function handleImageError(img) {
+    img.src = 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=500&q=60';
+    img.alt = 'Default image';
+}
+
+async function loadMoreReports() {
+    showMessage('Loading more reports...', 'info');
+}
+
+async function loadStatistics() {
+    try {
+        document.getElementById('totalReports').textContent = '0';
+        document.getElementById('criticalReports').textContent = '0';
+        document.getElementById('activeUsers').textContent = '0';
+        document.getElementById('resolvedReports').textContent = '0';
+    } catch (error) {
+        console.error('Error loading statistics:', error);
+    }
+}
+
+// Logout
+function handleLogout() {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('currentUser');
+    window.location.href = 'login.html';
+}
+
+// Show message
+function showMessage(text, type) {
+    messageEl.textContent = text;
+    messageEl.className = `message ${type}`;
     if (type === 'success' || type === 'info') {
         setTimeout(() => {
-            loginMessage.textContent = '';
-            loginMessage.className = '';
-        }, 5000);
+            messageEl.textContent = '';
+            messageEl.className = '';
+        }, 4000);
     }
 }
 
-// Reset login button
-function resetLoginButton(button, originalText) {
-    button.innerHTML = originalText;
-    button.disabled = false;
-}
-
-// Demo login for testing
-function demoLogin() {
-    emailInput.value = 'demo@example.com';
-    passwordInput.value = 'demo123';
-    loginForm.dispatchEvent(new Event('submit'));
-}
-// Demo credentials function
-function fillDemoCredentials(type) {
-  if (type === 'admin') {
-    document.getElementById('email').value = 'admin@landguard.com';
-    document.getElementById('password').value = 'admin123';
-    showLoginMessage('Admin credentials loaded. Click "Sign In" to login as administrator.', 'info');
-  } else if (type === 'user') {
-    document.getElementById('email').value = 'user@landguard.com';
-    document.getElementById('password').value = 'user123';
-    showLoginMessage('User credentials loaded. Click "Sign In" to login as regular user.', 'info');
-  }
-}
-
-// Auto-create demo users on login page load
-document.addEventListener('DOMContentLoaded', function() {
-  createDemoUsers();
-});
-
-// Function to create demo users in backend
-async function createDemoUsers() {
-  try {
-    const demoUsers = [
-      {
-        name: 'Admin User',
-        email: 'admin@landguard.com',
-        password: 'admin123',
-        role: 'admin'
-      },
-      {
-        name: 'Regular User', 
-        email: 'user@landguard.com',
-        password: 'user123',
-        role: 'user'
-      }
-    ];
-
-    // Try to create demo users in backend
-    for (const user of demoUsers) {
-      try {
-        await fetch(`${API_BASE_URL}/auth/register`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(user)
-        });
-        console.log(`Demo user created: ${user.email}`);
-      } catch (error) {
-        // User might already exist, which is fine
-        console.log(`Demo user might already exist: ${user.email}`);
-      }
-    }
-  } catch (error) {
-    console.log('Demo users setup completed');
-  }
-}
